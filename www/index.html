@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫배대게</title>
+<meta name="description" content="겨울 항구에서 대게를 쪄서 내는 집, 첫배대게입니다.">
+<meta name="theme-color" content="#22343c">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+// 3D를 그릴 수 있고 데이터 절약을 켜지 않은 기기에서만 3D를 쓴다. 나머지는 사진을 보여준다.
+try { if (document.createElement('canvas').getContext('webgl2') && !(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('d3'); } catch (e) {}
+</script>
+</head>
+<body>
+<!-- 소식 가운데 상태가 "맨 위"인 글의 제목이 여기 나옵니다. -->
+<a class="notice" id="notice" href="#news" hidden></a>
+<header id="top"><div class="w"><a class="logo" href="#top">첫배대게</a><nav aria-label="주요 메뉴"><a href="#menu">시세</a><a href="#eat">먹는 법</a><a href="#season">대게 철</a><a href="#news">소식</a><a href="#ask">예약</a></nav></div></header>
+<!-- 첫 화면: 이름과 값은 아래 시세표(엑셀 파일)를 따라갑니다. data-sign 은 3D 간판에 적히는 이름입니다. -->
+<main>
+<div class="port"><img src="port.jpg" alt="눈 쌓인 겨울 항구의 대게집. 지붕에 큰 게 간판이 있고 찜기가 줄지어 김을 낸다"><canvas id="cv" data-sign="첫배대게" role="img" aria-label="겨울 항구 대게집의 3D 장면. 크기와 마릿수를 고르면 찜기에서 대게를 꺼내 상에 올립니다. 끌어서 돌려볼 수 있습니다"></canvas><h1>오늘 들어온 게를 찝니다</h1></div>
+<div class="board"><div class="w" id="pick">
+  <div class="price"><h2 id="l1">오늘 시세 <small>한 마리, 예시</small></h2><div id="kind4" role="group" aria-labelledby="l1"></div></div>
+  <div class="count" role="group" aria-labelledby="l2"><h2 id="l2">몇 마리</h2><div class="step"><button type="button" id="less" aria-label="한 마리 줄이기">−</button><output id="many">세 마리</output><button type="button" id="plus" aria-label="한 마리 늘리기">+</button></div><p id="advice" aria-live="polite"></p><button type="button" id="rice" aria-pressed="true">게딱지밥도 비벼 주세요</button></div>
+  <div class="sum"><p id="what"></p><p id="sum" aria-live="polite"></p><p id="state">상에 올렸습니다</p><button class="b" id="book" type="button">이대로 예약</button></div>
+</div></div>
+</main>
+
+<section class="info"><dl class="w"><div><dt>여는 시간</dt><dd>오전 10시~밤 9시</dd></div><div><dt>쉬는 날</dt><dd>배가 못 뜬 다음 날</dd></div><div><dt>전화</dt><dd>000-000-0000</dd></div><div><dt>주소</dt><dd>예시시 항구길 3</dd></div></dl></section>
+
+<!-- 시세표: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. 없을 때만 여기 적힌 것이 나옵니다. -->
+<section class="w" id="menu"><h2>오늘 시세</h2><p class="lead">대게 값은 날마다 바뀝니다. 여기 적힌 값은 참고로 보시고, 그날 시세는 전화로 확인해 주세요.</p><div class="plates" id="plates">
+  <article data-n="1" data-price="50000"><img src="dae-1.jpg" alt="작은 대게" width="800" height="600" loading="lazy"><div><h3>작은 대게</h3><p>600g쯤. 살이 달고 껍질이 얇아 먹기 쉽습니다</p></div><b>50,000</b></article>
+  <article data-n="2" data-price="90000"><img src="dae-2.jpg" alt="보통 대게" width="800" height="600" loading="lazy"><div><h3>보통 대게</h3><p>900g쯤. 처음 오시면 이 크기를 권합니다</p></div><b>90,000</b></article>
+  <article data-n="3" data-price="150000"><img src="dae-3.jpg" alt="큰 대게" width="800" height="600" loading="lazy"><div><h3>큰 대게</h3><p>1.3kg쯤. 다리 하나가 한입 가득입니다</p></div><b>150,000</b></article>
+  <article data-n="4" data-price="22000"><img src="dae-4.jpg" alt="홍게" width="800" height="600" loading="lazy"><div><h3>홍게</h3><p>500g쯤. 짭짤해서 라면과 잘 맞습니다</p></div><b>22,000</b></article>
+</div><div class="side" id="side"><div><h3>곁들임</h3><ul><li><b>게딱지밥</b><small>하나 값입니다</small><span>3,000</span></li><li><b>대게라면</b><small>다리 하나를 넣습니다</small><span>9,000</span></li><li><b>오징어회</b><small>그날 들어오면</small><span>시세</span></li></ul></div><div><h3>마실 것</h3><ul><li><b>소주</b><small></small><span>5,000</span></li><li><b>맥주</b><small>500ml</small><span>5,000</span></li><li><b>사이다</b><small></small><span>2,000</span></li></ul></div></div></section>
+
+<section class="why"><div class="w"><h2>값은 어떻게 정하나요?</h2><dl>
+  <div><dt>무게를 답니다</dt><dd>고르신 게를 저울에 올려 무게와 값을 먼저 보여드립니다. 마음에 드실 때 찝니다.</dd></div>
+  <div><dt>찌는 값은 따로 없습니다</dt><dd>상차림도 값에 들어 있습니다. 밥과 음료만 따로 받습니다.</dd></div>
+  <div><dt>다리가 떨어진 게</dt><dd>맛은 같습니다. 있는 날에는 더 싸게 드리니 물어보세요.</dd></div>
+</dl></div></section>
+
+<section class="eat" id="eat"><div class="w"><img src="bap.jpg" alt="게딱지에 비벼 담은 밥" width="800" height="600" loading="lazy"><div><h2>이렇게 드세요</h2><ol>
+  <li><b>다리부터</b><span>마디 바로 옆을 가위로 자르고 살살 당기면 살이 통째로 나옵니다.</span></li>
+  <li><b>그다음 몸통</b><span>반으로 자른 몸통을 젓가락으로 밀어내면 결대로 빠집니다.</span></li>
+  <li><b>마지막은 게딱지밥</b><span>등딱지를 주시면 내장에 밥과 김, 참기름을 넣어 비벼 드립니다.</span></li>
+</ol><p class="lead">손질이 어려우시면 말씀하세요. 다리와 몸통을 잘라 드립니다.</p></div></div></section>
+
+<!-- 대게 철: 금어기와 크기 제한은 법으로 정해져 있습니다. 바뀌었는지 해마다 확인하세요. -->
+<section class="season" id="season"><div class="w"><h2>대게 철은 12월부터 5월까지</h2><div class="months" role="img" aria-label="12월부터 5월까지 대게를 잡을 수 있고 6월부터 11월까지는 잡지 못합니다"><span class="on" data-m="12">12월</span><span class="on" data-m="1">1월</span><span class="on" data-m="2">2월</span><span class="on" data-m="3">3월</span><span class="on" data-m="4">4월</span><span class="on" data-m="5">5월</span><span class="" data-m="6">6월</span><span class="" data-m="7">7월</span><span class="" data-m="8">8월</span><span class="" data-m="9">9월</span><span class="" data-m="10">10월</span><span class="" data-m="11">11월</span></div><dl>
+  <div><dt>6월~11월</dt><dd>대게를 잡지 못하게 정한 때입니다. 이때는 국내산 대게를 팔지 않습니다.</dd></div>
+  <div><dt>9cm</dt><dd>등딱지 길이가 9cm 이하인 어린 대게는 잡을 수 없습니다.</dd></div>
+  <div><dt>암컷</dt><dd>대게와 붉은대게의 암컷은 일 년 내내 잡을 수 없습니다. 찾으셔도 팔지 않습니다.</dd></div>
+</dl></div></section>
+
+<!-- 드시는 방법: 누르면 아래 양식에 적힙니다. data-kind 는 양식의 방법과 같아야 합니다. -->
+<section class="w" id="way"><h2>어디서 드실래요?</h2><div class="ways">
+  <button type="button" data-kind="가게에서" aria-pressed="false"><b>가게에서</b><span>찌는 데 20분쯤 걸립니다. 예약하시면 오시는 시간에 맞춰 찝니다.</span></button>
+  <button type="button" data-kind="쪄서 포장" aria-pressed="false"><b>쪄서 포장</b><span>다리를 잘라 보온 상자에 담습니다. 두 시간 안에 드세요.</span></button>
+  <button type="button" data-kind="택배" aria-pressed="false"><b>택배</b><span>쪄서 식힌 뒤 얼음과 함께 보냅니다. 받으시면 찜기에 5분만 데우세요.</span></button>
+</div></section>
+
+<!-- 원산지와 알레르기: 실제로 쓰는 재료에 맞게 고치세요. 수조에 있는 게도 원산지를 표시해야 합니다. -->
+<section class="know"><div class="w"><h2>재료</h2><div class="scroll"><table><caption>원산지 (예시)</caption><tbody><tr><th scope="row">대게, 홍게</th><td>국내산</td></tr><tr><th scope="row">오징어</th><td>국내산</td></tr><tr><th scope="row">쌀, 배추김치</th><td>국내산</td></tr></tbody></table><table><caption>알레르기를 일으킬 수 있는 재료</caption><tbody><tr><th scope="row">대게, 홍게</th><td>게</td></tr><tr><th scope="row">게딱지밥</th><td>게, 대두</td></tr><tr><th scope="row">대게라면</th><td>게, 밀, 대두</td></tr></tbody></table><p class="lead">수입 대게를 쓰는 날에는 시세판과 수조에 나라 이름을 따로 적습니다.</p></div></div></section>
+
+<!-- 소식: private/menu-news.xlsx 가 있으면 그 내용으로 바뀝니다. details 한 덩어리가 글 하나입니다. -->
+<section class="news" id="news"><div class="w two"><h2>소식</h2><div>
+  <details><summary>올해 첫 대게가 들어왔습니다<span>12월 14일</span></summary><p>12월에는 살이 차오르는 중이라 보통 크기를 권합니다. 가장 꽉 차는 때는 2월과 3월입니다.</p></details>
+  <details><summary>설 연휴 택배는 1월 말까지 받습니다<span>12월 8일</span></summary><p>연휴 앞에는 택배가 밀립니다. 받으실 날을 적어 보내 주시면 맞춰 보내 드립니다.</p></details>
+</div></div></section>
+
+<!-- 문의: 보내는 일은 contact.php 가 합니다. -->
+<section class="ask" id="ask"><div class="w">
+  <div><h2>예약</h2><p class="lead">보내 주시면 그날 시세를 전화로 알려드리고 시간을 정합니다.</p><p class="lead">바람이 세서 배가 못 뜨면 하루 전에 연락드립니다.</p></div>
+  <div>
+    <form id="form" method="post" action="contact.php">
+      <label class="wide">이름<input name="name" maxlength="40" autocomplete="name" required></label>
+      <label>전화번호<input type="tel" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" required></label>
+      <label>메일 주소 (메일로 답을 받을 때만)<input type="email" name="email" maxlength="100" autocomplete="email" inputmode="email"></label>
+      <label class="wide">드시는 방법<select name="kind" id="kind"><option>가게에서</option><option>쪄서 포장</option><option>택배</option><option>그 밖의 문의</option></select></label>
+      <label class="wide">내용<textarea name="message" maxlength="3000" placeholder="오실 날짜와 시간, 인원을 적어 주세요. 택배는 받으실 주소도 적어 주세요" required></textarea></label>
+      <div class="trap" aria-hidden="true"><label>비워 두세요<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="token">
+      <!-- 받는 항목, 이유, 보관 기간은 동의를 받을 때 꼭 알려야 하는 내용입니다. 기간은 실제에 맞게 고치세요. -->
+      <label class="agree wide"><input type="checkbox" name="agree" value="1" required><span>답변을 위해 이름, 전화번호, 메일 주소와 받으실 주소(적은 경우), 문의 내용을 받고 답변 뒤 3개월 안에 지우는 데 동의합니다.</span></label>
+      <p class="say bad wide" id="say" role="alert" hidden></p>
+      <button class="b wide" type="submit">예약 문의 보내기</button>
+    </form>
+    <div class="done" id="done" tabindex="-1" hidden><h3>문의가 접수됐습니다.<br>문의 번호는 <span id="number"></span>번입니다.</h3><p>적어주신 전화번호나 메일로 답을 드립니다. 답이 없으면 이 번호를 전화로 알려주세요.</p><button class="b" id="again" type="button">다른 문의 쓰기</button></div>
+  </div>
+</div></section>
+<footer><div class="w">첫배대게. 홈페이지 예시를 위한 가상의 대게집입니다. 가격과 원산지도 예시입니다.
+<!-- 사진 출처: 아래 사진을 쓰는 동안에는 지우지 마세요. 직접 찍은 사진으로 모두 바꾸면 지워도 됩니다. -->
+<p class="credit">사진: 작은 대게와 게딱지밥 <a href="https://commons.wikimedia.org/wiki/File:Daege_Jjim(Steamed_Snow_Crab)_(1).jpg">Daege Jjim (1)</a>, 보통 대게 <a href="https://commons.wikimedia.org/wiki/File:Daege_Jjim(Steamed_Snow_Crab),_Yeongdeok.jpg">Daege Jjim, Yeongdeok</a>, 한국관광공사 Studio 4cats, <a href="https://www.kogl.or.kr/info/licenseType1.do">공공누리 제1유형</a>. 큰 대게 <a href="https://commons.wikimedia.org/wiki/File:Fresh_Matsuba_Crab_Full_Course_Kaiseki_(22418491357).jpg">Fresh Matsuba Crab Full Course Kaiseki</a>, 홍게 <a href="https://commons.wikimedia.org/wiki/File:Kasumi_Red_Snow_Crab_(26277743484).jpg">Kasumi Red Snow Crab</a>, Nishimuraya Kinosaki Onsen, <a href="https://creativecommons.org/licenses/by/2.0/deed.ko">CC BY 2.0</a>. 모두 자르고 밝기를 고쳤습니다.</p></div></footer>
+<script src="app.js"></script>
+</body>
+</html>
